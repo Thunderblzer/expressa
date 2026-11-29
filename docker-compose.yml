@@ -1,0 +1,25 @@
+# Start with one command:  docker compose up --build
+# Then open http://localhost:8000
+# No .env file or secret keys are needed. Translation works out of the box
+# through the free MyMemory provider. Optional keys can be set in .env.
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - TRANSLATION_PROVIDERS=${TRANSLATION_PROVIDERS:-bhashini,libretranslate,mymemory}
+      - MYMEMORY_EMAIL=${MYMEMORY_EMAIL:-}
+      - BHASHINI_API_KEY=${BHASHINI_API_KEY:-}
+      - BHASHINI_SERVICE_ID=${BHASHINI_SERVICE_ID:-}
+      - BHASHINI_USER_ID=${BHASHINI_USER_ID:-}
+      - LIBRETRANSLATE_URL=${LIBRETRANSLATE_URL:-}
+      - LIBRETRANSLATE_API_KEY=${LIBRETRANSLATE_API_KEY:-}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}
+      - PROVIDER_TIMEOUT_SECONDS=${PROVIDER_TIMEOUT_SECONDS:-25}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
